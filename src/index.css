@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-base text-ink font-sans antialiased;
+    background-color: #07111f;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-ink font-semibold tracking-tight;
+  }
+
+  ::selection {
+    background-color: rgb(232 93 4 / 0.28);
+    color: #fff;
+  }
+
+  /* Visible focus for keyboard users everywhere */
+  :focus-visible {
+    outline: 2px solid #fb8b24;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #07111f; }
+  ::-webkit-scrollbar-thumb {
+    background: #1c3050;
+    border-radius: 8px;
+    border: 2px solid #07111f;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #27436e; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ===== Buttons ===== */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-light focus-visible:ring-offset-2 focus-visible:ring-offset-base disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn text-white shadow-sm;
+    background-image: linear-gradient(180deg, #f2711c 0%, #e85d04 55%, #d4530a 100%);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.12) inset,
+      0 8px 24px -12px rgb(232 93 4 / 0.9);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.16) inset,
+      0 14px 30px -14px rgb(232 93 4 / 1);
+  }
+  .btn-primary:active:not(:disabled) { transform: translateY(0.5px); }
+
+  .btn-secondary {
+    @apply btn border text-ink;
+    background-color: rgb(255 255 255 / 0.04);
+    border-color: #22354f;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.08);
+    border-color: #2f4a6d;
+    transform: translateY(-1px);
+  }
+  .btn-secondary:active:not(:disabled) { transform: translateY(0.5px); }
+
+  .btn-ghost {
+    @apply btn text-ink-light;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.06);
+    @apply text-ink;
+  }
+
+  .btn-lg { @apply h-12 px-6 text-base; }
+  .btn-md { @apply h-10 px-4 text-sm; }
+  .btn-sm { @apply h-8 px-3 text-xs; }
+  .btn-loading { @apply pointer-events-none opacity-70; }
+
+  /* ===== Inputs ===== */
+  .input {
+    @apply w-full rounded-control border px-3 py-2 text-sm text-ink transition-all duration-200 focus:outline-none;
+    background-color: #0a1524;
+    border-color: #22354f;
+  }
+  .input::placeholder { color: #6d819a; }
+  .input:hover { border-color: #2c4467; }
+  .input:focus {
+    border-color: rgb(232 93 4 / 0.7);
+    box-shadow: 0 0 0 3px rgb(232 93 4 / 0.16);
+  }
+  .input-error { border-color: rgb(248 113 113 / 0.7); }
+  .input-success { border-color: rgb(52 211 153 / 0.6); }
+
+  .label { @apply block text-sm font-medium text-ink-light mb-1.5; }
+
+  /* ===== Surfaces ===== */
+  .card {
+    @apply rounded-card border shadow-card;
+    background-color: rgb(11 22 40 / 0.82);
+    border-color: #16243a;
+    backdrop-filter: blur(10px);
+  }
+
+  .card-interactive {
+    @apply card transition-all duration-200;
+  }
+  .card-interactive:hover {
+    border-color: rgb(232 93 4 / 0.35);
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+    transform: translateY(-2px);
+  }
+
+  .panel {
+    @apply rounded-control border;
+    background-color: rgb(16 29 50 / 0.7);
+    border-color: #1b2c46;
+  }
+
+  .hairline { @apply border-t; border-color: #16243a; }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium text-ink-light;
+    background-color: rgb(255 255 255 / 0.04);
+    border-color: #22354f;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron-light;
+  }
+
+  /* ===== Typography ===== */
+  .text-display {
+    @apply text-4xl font-bold tracking-[-0.02em] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05];
+  }
+  .text-h1 { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+  .text-h2 { @apply text-2xl font-semibold tracking-tight; }
+  .text-h3 { @apply text-lg font-semibold; }
+  .text-caption { @apply text-xs text-ink-muted; }
+  .text-metadata { @apply text-[11px] text-ink-muted; }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, #ffffff 0%, #cfe0f7 45%, #fb8b24 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ===== Loading skeleton ===== */
+  .skeleton {
+    @apply relative overflow-hidden rounded-control;
+    background-color: #101d32;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.06),
+      transparent
+    );
+  }
+
+  /* Screen-reader only helper */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* =========================================================================
+   LEGACY UTILITY REMAP
+   These rules are emitted after Tailwind's utility layer so that light-theme
+   utilities used across existing pages resolve to the dark design system
+   without rewriting every page. Same specificity, later in the cascade.
+   ========================================================================= */
+
+.bg-white { background-color: #0b1628; }
+.bg-white\/90 { background-color: rgb(11 22 40 / 0.9); }
+.bg-white\/60 { background-color: rgb(255 255 255 / 0.04); }
+.bg-white\/10 { background-color: rgb(255 255 255 / 0.08); }
+.bg-white\/5 { background-color: rgb(255 255 255 / 0.04); }
+
+.text-navy { color: #eaf2ff; }
+.hover\:text-navy:hover { color: #ffffff; }
+
+.bg-navy { background-color: #14243c; }
+.bg-navy\/40 { background-color: rgb(20 36 60 / 0.55); }
+.bg-navy\/5 { background-color: rgb(255 255 255 / 0.05); }
+.hover\:bg-navy\/5:hover { background-color: rgb(255 255 255 / 0.06); }
+.hover\:bg-navy\/10:hover { background-color: rgb(255 255 255 / 0.1); }
+
+.bg-surface { background-color: #0b1628; }
+.bg-surface\/50 { background-color: rgb(16 29 50 / 0.6); }
+.hover\:bg-surface:hover { background-color: rgb(255 255 255 / 0.06); }
+
+.text-sky-100\/80 { color: #c6d6ec; }
+.text-sky-100\/70 { color: #b4c6e0; }
+.text-sky-100\/60 { color: #9fb3d0; }
+.text-sky-100\/50 { color: #8ba2c2; }
+.text-sky-100\/40 { color: #7690b3; }
+
+/* Informational (sky) surfaces */
+.bg-sky-50 { background-color: rgb(56 132 255 / 0.08); }
+.border-sky-200 { border-color: rgb(96 165 250 / 0.32); }
+.text-sky-700 { color: #9ec5fe; }
+.text-sky-800 { color: #bcd7ff; }
+
+/* Caution (amber) surfaces */
+.bg-amber-50 { background-color: rgb(251 191 36 / 0.09); }
+.border-amber-200 { border-color: rgb(251 191 36 / 0.32); }
+.border-amber-200\/60 { border-color: rgb(251 191 36 / 0.22); }
+.text-amber-700 { color: #fcd34d; }
+.text-amber-800 { color: #fde68a; }
+.text-amber-900 { color: #fef3c7; }
+.hover\:text-amber-950:hover { color: #fffbeb; }
+
+/* Positive (emerald) surfaces */
+.bg-emerald-50 { background-color: rgb(52 211 153 / 0.1); }
+.border-emerald-200 { border-color: rgb(52 211 153 / 0.32); }
+.text-emerald-700 { color: #6ee7b7; }
+
+/* Neutral surfaces */
+.bg-gray-100 { background-color: rgb(255 255 255 / 0.06); }
+.border-gray-200 { border-color: #22354f; }
+.text-gray-600 { color: #9db0c8; }
+
+/* Dashed drop zones read better with a lighter hairline on dark */
+.border-dashed.border-border { border-color: #24384f; }
