@@ -1,3 +1,4 @@
+import { RISK_BANDS } from './verification/scoring'
 import type {
   Offer,
   RiskReport,
@@ -31,8 +32,8 @@ const POINTS = {
 const DOFE_SOURCE = 'Department of Foreign Employment (DoFE)' as const
 
 export function getRiskLevel(score: number): RiskLevel {
-  if (score >= 75) return 'GREEN'
-  if (score >= 50) return 'AMBER'
+  if (score >= RISK_BANDS.low) return 'GREEN'
+  if (score >= RISK_BANDS.moderate) return 'AMBER'
   return 'RED'
 }
 

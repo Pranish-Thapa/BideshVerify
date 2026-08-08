@@ -3,7 +3,7 @@ import { Compass, ArrowRight } from 'lucide-react'
 
 export function NotFoundPage() {
   return (
-    <div className="mx-auto flex max-w-xl animate-slide-up flex-col items-center px-4 py-24 text-center sm:px-6">
+    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center sm:px-6">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
         <Compass className="h-7 w-7 text-saffron" />
       </span>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { FileText, Pencil, ArrowRight, Info } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { normalizeOfferIdentifiers } from '../lib/verification/helpers'
 import type { Offer } from '../types'
 
 const emptyOffer: Offer = {
@@ -43,7 +44,14 @@ export function ExtractionPage() {
       alert('Please enter at least the country and job/position.')
       return
     }
-    sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(offer))
+    // The review step only edits the core fields, so re-normalize before the
+    // verification request to keep the five optional identifiers
+    // (lotNumber, agencyRegistrationNumber, panNumber, agencyTelephone,
+    // agencyAddress) attached to the submitted offer.
+    sessionStorage.setItem(
+      'bidhesh_draft_offer',
+      JSON.stringify(normalizeOfferIdentifiers(offer)),
+    )
     navigate('/verify')
   }
 
@@ -51,7 +59,7 @@ export function ExtractionPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex items-center gap-3 text-ink-muted">
-          <FileText className="h-5 w-5 animate-pulse" />
+          <FileText className="h-5 w-5 " />
           <span className="text-sm">Reading your offer…</span>
         </div>
       </div>
@@ -59,7 +67,7 @@ export function ExtractionPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl animate-slide-up px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Review Extracted Information</h1>
         <Link to="/check" className="text-sm font-medium text-saffron hover:text-saffron-dark">

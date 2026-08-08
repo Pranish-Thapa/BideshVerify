@@ -3,7 +3,6 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import {
   CheckCircle2,
   AlertTriangle,
-  FolderLock,
   Share2,
   Building2,
   Globe,
@@ -24,6 +23,10 @@ import { RiskBadge } from '../components/RiskBadge'
 import { SalaryCard } from '../components/SalaryCard'
 import { SourceBadge } from '../components/SourceBadge'
 import { StatusBadge } from '../components/StatusBadge'
+import { VerificationLayers } from '../components/VerificationLayers'
+import ScoreBreakdown from '../components/ScoreBreakdown'
+import CommunityFeedback from '../components/CommunityFeedback'
+import { describeRisk, type RiskTier } from '../lib/riskLanguage'
 import { generateShareToken, saveSharedReport } from '../lib/storageAdapter'
 import type {
   RiskReport,
@@ -32,6 +35,7 @@ import type {
   DoFEAgencyMatch,
 } from '../types'
 import type { SalaryAnalysis } from '../lib/salaryEngine'
+import type { VerificationReport } from '../types/verification'
 
 const signalIcons: Record<RiskSignal['type'], typeof AlertTriangle> = {
   agency_not_found: Building2,
@@ -78,8 +82,8 @@ function AgencyMatchOption({
       onClick={onSelect}
       className={`w-full rounded-control border p-4 text-left transition-all ${
         selected
-          ? 'border-saffron bg-saffron/5 ring-2 ring-saffron/20'
-          : 'border-border bg-white hover:border-ink/20 hover:bg-surface/50'
+          ? 'border-brand bg-brand/10 ring-2 ring-brand/25'
+          : 'border-border bg-surface hover:border-brand/40 hover:bg-surface/70'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -340,6 +344,10 @@ export function ResultPage() {
     (location.state as { salaryAnalysis?: SalaryAnalysis } | null)
       ?.salaryAnalysis ?? null,
   )
+  // Ten-layer verification report produced by the verification pipeline.
+  const [verification] = useState<VerificationReport | null>(
+    (location.state as { verification?: VerificationReport } | null)?.verification ?? null,
+  )
   const [expandedSignals, setExpandedSignals] = useState<Set<string>>(new Set())
   const [shareLoading, setShareLoading] = useState(false)
   const [shareError, setShareError] = useState('')
@@ -370,7 +378,7 @@ export function ResultPage() {
 
   if (!report) {
     return (
-      <div className="mx-auto max-w-2xl animate-slide-up px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
         <div className="card p-8">
           <ShieldAlert className="mx-auto h-12 w-12 text-ink-muted" />
           <h1 className="mt-4 text-2xl font-bold tracking-tight">
@@ -386,6 +394,61 @@ export function ResultPage() {
       </div>
     )
   }
+
+  const risk = describeRisk(report.score)
+
+  const tierCardBg: Record<RiskTier, string> = {
+    LOW: 'bg-success/5',
+    MEDIUM: 'bg-warning/5',
+    HIGH: 'bg-danger/5',
+    CRITICAL: 'bg-critical/15',
+  }
+
+  // Layered verification summary — derived ONLY from real report data, never
+  // fabricated. Each layer reports pass / needs-review / unavailable / not-run.
+  type CheckState = 'pass' | 'warning' | 'unavailable' | 'unchecked'
+  const hasSignal = (type: RiskSignal['type']) =>
+    report.signals.some((s) => s.type === type)
+  const dofe = report.dofeResult
+  const summaryChecks: { label: string; state: CheckState }[] = [
+    {
+      label: 'Agency (DoFE)',
+      state: !dofe
+        ? 'unchecked'
+        : dofe.status === 'ACTIVE'
+          ? 'pass'
+          : dofe.status === 'UNAVAILABLE' || dofe.status === 'reference_only'
+            ? 'unavailable'
+            : 'warning',
+    },
+    {
+      label: 'Salary benchmark',
+      state: !salaryAnalysis
+        ? 'unchecked'
+        : salaryAnalysis.resultType === 'reference_unavailable'
+          ? 'unavailable'
+          : hasSignal('salary_anomaly')
+            ? 'warning'
+            : 'pass',
+    },
+    {
+      label: 'Contract terms',
+      state: hasSignal('concerning_clause') ? 'warning' : 'pass',
+    },
+    {
+      label: 'Offer completeness',
+      state: hasSignal('missing_info') ? 'warning' : 'pass',
+    },
+    {
+      label: 'Community signals',
+      state: hasSignal('report_signal') ? 'warning' : 'pass',
+    },
+  ]
+  const passCount = summaryChecks.filter((c) => c.state === 'pass').length
+  const reviewCount = summaryChecks.filter((c) => c.state === 'warning').length
+  const unavailableCount = summaryChecks.filter(
+    (c) => c.state === 'unavailable',
+  ).length
 
   const toggleSignal = (index: number) => {
     setExpandedSignals((prev) => {
@@ -415,7 +478,7 @@ export function ResultPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl animate-slide-up px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <button
         onClick={() => navigate('/')}
         className="mb-6 flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink"
@@ -424,37 +487,88 @@ export function ResultPage() {
         Back to Home
       </button>
 
-      {/* Score header — Risk level → Score */}
+      {/* Verification result: score, risk level, plain-English explanation */}
       <div className="card overflow-hidden">
         <div
-          className={`flex flex-col items-center gap-6 p-8 sm:flex-row sm:items-center sm:gap-10 ${
-            report.riskLevel === 'GREEN'
-              ? 'bg-success/5'
-              : report.riskLevel === 'AMBER'
-                ? 'bg-warning/5'
-                : 'bg-danger/5'
-          }`}
+          className={`flex flex-col items-center gap-6 p-8 sm:flex-row sm:items-center sm:gap-10 ${tierCardBg[risk.tier]}`}
         >
           <ScoreRing score={report.score} riskLevel={report.riskLevel} />
 
           <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center gap-2 sm:justify-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <span className="eyebrow">Verification result</span>
               <RiskBadge level={report.riskLevel} />
-              <span className="text-sm text-ink-muted">
-                Trust Score: {report.score}/100
-              </span>
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {report.riskLevel === 'GREEN'
-                ? 'GREEN — Lower risk signals'
-                : report.riskLevel === 'AMBER'
-                  ? 'AMBER — Review carefully'
-                  : 'RED — High-risk signals, verify before paying'}
+              {risk.headline}
             </h1>
-            <p className="mt-2 text-sm text-ink-light">
-              This result identifies risk signals and does not prove fraud.
+            <p className="mt-2 max-w-md text-sm text-ink-light">{risk.summary}</p>
+            <p className="mt-3 max-w-md text-sm font-medium text-ink">
+              {risk.action}
+            </p>
+            <p className="mt-3 text-xs text-ink-muted">
+              This result identifies risk signals and does not prove
+              fraud.
             </p>
           </div>
+        </div>
+
+      </div>
+
+      {/* Key reasons / score breakdown, then the detailed layers */}
+      {verification && (
+        <div className="mt-6 space-y-4">
+          <ScoreBreakdown report={verification} />
+          <VerificationLayers report={verification} />
+        </div>
+      )}
+
+      {/* Supporting evidence for the result above */}
+      <div className="card mt-6 overflow-hidden">
+        {/* Layered verification summary — real, per-check outcomes */}
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+              {passCount} passed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 text-warning" />
+              {reviewCount} need review
+            </span>
+            {unavailableCount > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 text-sky-700" />
+                {unavailableCount} unavailable
+              </span>
+            )}
+          </div>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {summaryChecks.map((c) => {
+              const cfg =
+                c.state === 'pass'
+                  ? { Icon: CheckCircle2, tone: 'text-success', word: 'Passed' }
+                  : c.state === 'warning'
+                    ? { Icon: AlertTriangle, tone: 'text-warning', word: 'Needs review' }
+                    : c.state === 'unavailable'
+                      ? { Icon: Info, tone: 'text-sky-700', word: 'Unavailable' }
+                      : { Icon: Info, tone: 'text-ink-muted', word: 'Not checked' }
+              return (
+                <li
+                  key={c.label}
+                  className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface/50 px-3.5 py-2.5"
+                >
+                  <span className="flex items-center gap-2.5 text-sm text-ink">
+                    <cfg.Icon className={`h-4 w-4 shrink-0 ${cfg.tone}`} />
+                    {c.label}
+                  </span>
+                  <span className={`text-xs font-semibold ${cfg.tone}`}>
+                    {cfg.word}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
         </div>
 
         {/* Agency verification (DoFE) — Evidence */}
@@ -508,6 +622,7 @@ export function ResultPage() {
       </div>
 
       {/* Score explanation */}
+      {!verification && (
       <div className="card mt-6 p-6">
         <h2 className="text-lg font-semibold text-navy">
           Why did we give this score?
@@ -537,7 +652,7 @@ export function ResultPage() {
                 className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface/50 p-4"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5">
                     {(() => {
                       const Icon = signalIcons[signal.type]
                       return <Icon className="h-4 w-4 text-saffron" />
@@ -558,6 +673,7 @@ export function ResultPage() {
           )}
         </div>
       </div>
+      )}
 
       {/* Why this result */}
       <div className="card mt-6 p-6">
@@ -582,7 +698,7 @@ export function ResultPage() {
                     className="flex w-full items-start justify-between gap-3 p-4 text-left"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5">
                         <Icon className="h-4 w-4 text-saffron" />
                       </span>
                       <div>
@@ -647,13 +763,6 @@ export function ResultPage() {
       {/* Actions */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <button
-          onClick={() => navigate('/locker')}
-          className="btn-secondary btn-lg flex-1"
-        >
-          <FolderLock className="h-4 w-4" />
-          {t('result.save')}
-        </button>
-        <button
           onClick={handleShare}
           disabled={shareLoading}
           className="btn-primary btn-lg flex-1"
@@ -697,6 +806,15 @@ export function ResultPage() {
           </div>
         </div>
       )}
+
+      {/*
+        COMMUNITY EXPERIENCES — deliberately last, after every official
+        verification section. These reports are shared anonymously through
+        Firestore and never change the official score above.
+      */}
+      <CommunityFeedback
+        agencyDisplayName={verification?.agencyDisplay || report.dofeResult?.agency}
+      />
 
       <p className="mt-6 text-center text-xs leading-relaxed text-ink-muted">
         {t('result.responsible')} Reference data is labelled as demo data and is

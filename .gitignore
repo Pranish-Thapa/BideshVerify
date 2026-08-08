@@ -1,2 +1,14 @@
-.vercel
 node_modules
+.vercel
+
+# Local environment files — never commit these
+.env
+.env.local
+.env.*.local
+
+# Firebase CLI local state
+.firebase
+firebase-debug.log
+
+# Build output
+dist

@@ -1,0 +1,154 @@
+rules_version = '2';
+
+// Bidesh Verify — Firestore security rules.
+//
+// Deploy with:   firebase deploy --only firestore:rules
+// Or paste this whole file into Firebase console → Firestore Database → Rules.
+// REPLACE the existing contents; a rules file may only contain one
+// `rules_version` line and one `service cloud.firestore` block.
+//
+// Anything not explicitly allowed below is denied by Firestore's default.
+//
+// Collections:
+//   offers, riskReports   — private to the signed-in user who created them
+//   sharedReports         — readable by anyone holding the share token
+//   communityReports      — anonymous, public, append-only worker feedback
+//   communityReportFlags  — write-only abuse flags for moderators
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The document being written claims the caller as its owner.
+    function ownsIncoming() {
+      return signedIn()
+        && request.resource.data.userId is string
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    // The document already stored belongs to the caller.
+    // Used for both `get` and `list`: on a query, Firestore evaluates this
+    // against every candidate document, so a query without
+    // where('userId','==',uid) is rejected rather than silently truncated.
+    function ownsExisting() {
+      return signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // --- Saved offers -----------------------------------------------------
+    // A worker's offer letter contains employer, salary and personal details.
+    // Only its owner may ever read it, and only while signed in.
+    match /offers/{offerId} {
+      allow read: if ownsExisting();
+      allow create: if ownsIncoming();
+      // Evidence should not be rewritten after the fact.
+      allow update, delete: if false;
+    }
+
+    // --- Saved risk reports ----------------------------------------------
+    match /riskReports/{reportId} {
+      allow read: if ownsExisting();
+      allow create: if ownsIncoming();
+      allow update, delete: if false;
+    }
+
+    // --- Share links ------------------------------------------------------
+    // The document ID *is* the unguessable share token, so `get` is public:
+    // that is what makes a shared link work for someone without an account.
+    // `list` stays closed so nobody can enumerate every token in existence.
+    match /sharedReports/{shareToken} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'reportId', 'shareToken', 'permissions', 'createdAt'
+        ])
+        && request.resource.data.reportId is string
+        && request.resource.data.reportId.size() > 0
+        && request.resource.data.reportId.size() <= 200
+        && request.resource.data.shareToken == shareToken
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40;
+
+      // A share link cannot be silently repointed at a different report.
+      allow update, delete: if false;
+    }
+
+    // --- Community feedback ----------------------------------------------
+    // Anonymous by design: no uid, name, email or phone is stored, and the
+    // field whitelist below rejects any attempt to add one.
+    match /communityReports/{reportId} {
+
+      function incoming() {
+        return request.resource.data;
+      }
+
+      function hasOnlyAllowedFields() {
+        return incoming().keys().hasOnly([
+          'agencyKey',
+          'agencyDisplayName',
+          'experience',
+          'category',
+          'comment',
+          'createdAt',
+          'status'
+        ]) && incoming().keys().hasAll([
+          'agencyKey',
+          'agencyDisplayName',
+          'experience',
+          'comment',
+          'createdAt',
+          'status'
+        ]);
+      }
+
+      function isValidReport() {
+        return hasOnlyAllowedFields()
+          && incoming().agencyKey is string
+          && incoming().agencyKey.size() > 0
+          && incoming().agencyKey.size() <= 200
+          && incoming().agencyDisplayName is string
+          && incoming().agencyDisplayName.size() > 0
+          && incoming().agencyDisplayName.size() <= 200
+          && incoming().experience in ['positive', 'neutral', 'negative', 'scam_warning']
+          && incoming().comment is string
+          && incoming().comment.size() > 0
+          && incoming().comment.size() <= 500
+          && incoming().createdAt is string
+          && incoming().createdAt.size() <= 40
+          // A client may only ever create a published report.
+          && incoming().status == 'published'
+          && (!incoming().keys().hasAny(['category'])
+              || (incoming().category is string && incoming().category.size() <= 60));
+      }
+
+      // Only published reports are publicly readable.
+      allow read: if resource.data.status == 'published';
+
+      allow create: if isValidReport();
+
+      // Reports are immutable from the client — no editing or deleting
+      // anyone's feedback, including your own. Moderation happens with admin
+      // credentials (Firebase console / Admin SDK), which bypass these rules.
+      allow update, delete: if false;
+    }
+
+    match /communityReportFlags/{flagId} {
+      allow create: if request.resource.data.keys().hasOnly(['reportId', 'reason', 'createdAt'])
+        && request.resource.data.reportId is string
+        && request.resource.data.reportId.size() > 0
+        && request.resource.data.reportId.size() <= 200
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 200
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40;
+
+      // Flags are for moderators only.
+      allow read, update, delete: if false;
+    }
+  }
+}

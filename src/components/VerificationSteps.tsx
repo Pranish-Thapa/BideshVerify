@@ -19,7 +19,7 @@ function StepIcon({ status }: { status: VerificationStep['status'] }) {
       return <AlertTriangle className="h-5 w-5 shrink-0 text-ink-muted" />
     case 'active':
       return (
-        <Loader2 className="h-5 w-5 shrink-0 animate-spin text-saffron" />
+        <Loader2 className="h-5 w-5 shrink-0 text-saffron" />
       )
     default:
       return <Circle className="h-5 w-5 shrink-0 text-border" />
@@ -37,7 +37,7 @@ export function VerificationSteps({ steps }: VerificationStepsProps) {
               ? 'border-saffron/40 bg-saffron/5'
               : step.status === 'completed'
                 ? 'border-border bg-surface/50'
-                : 'border-border bg-white'
+                : 'border-border bg-surface/30'
           }`}
         >
           <span className="mt-0.5">
@@ -59,7 +59,7 @@ export function VerificationSteps({ steps }: VerificationStepsProps) {
               </p>
             )}
             {step.status === 'active' && (
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-saffron animate-pulse">
+              <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-saffron ">
                 <Globe className="h-3 w-3" />
                 Checking...
               </p>

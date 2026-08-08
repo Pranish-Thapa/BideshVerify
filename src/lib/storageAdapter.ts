@@ -12,9 +12,27 @@ import {
 } from 'firebase/firestore'
 
 // Storage adapter abstraction.
-// If Firebase is configured, use Firestore.
-// Otherwise, fall back to localStorage (demo mode).
+// Firestore is used only for a *signed-in* user; everyone else stays on
+// localStorage. Two reasons, both deliberate:
+//
+//   1. `userId` falls back to a shared DEMO_USER_ID for signed-out visitors
+//      (see AuthContext). Writing those to Firestore would put every
+//      anonymous worker's offers — employer, salary, personal details — into
+//      one bucket that any other anonymous visitor could read back.
+//   2. firestore.rules requires request.auth.uid to match the document's
+//      userId, so such writes are rejected server-side anyway.
+//
 // The UI is identical either way — the demo never breaks.
+function usesFirestore(): boolean {
+  // Sign-in was removed, so there is no per-user identity to scope documents
+  // by. Writing every anonymous visitor's offers into one shared Firestore
+  // bucket would let any other visitor read them back, so personal records
+  // stay in this browser. Community reports are separate and still shared.
+  return false
+}
+
+/** Stand-in owner id for on-device records now that there are no accounts. */
+export const LOCAL_USER_ID = 'local-device'
 
 const LS_OFFERS_KEY = 'bidhesh_offers'
 const LS_REPORTS_KEY = 'bidhesh_reports'
@@ -50,7 +68,7 @@ export async function saveOffer(offer: Offer, userId: string): Promise<string> {
   const offerId = `offer-${Date.now()}`
   const createdAt = new Date().toISOString()
 
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     const docRef = await addDoc(collection(db, 'offers'), {
       ...offer,
       offerId,
@@ -67,7 +85,7 @@ export async function saveOffer(offer: Offer, userId: string): Promise<string> {
 }
 
 export async function saveReport(report: RiskReport, userId: string): Promise<string> {
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     const docRef = await addDoc(collection(db, 'riskReports'), {
       ...report,
       userId,
@@ -82,7 +100,7 @@ export async function saveReport(report: RiskReport, userId: string): Promise<st
 }
 
 export async function getOffers(userId: string): Promise<StoredOffer[]> {
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     const q = query(collection(db, 'offers'), where('userId', '==', userId))
     const snapshot = await getDocs(q)
     return snapshot.docs.map((d) => d.data() as StoredOffer)
@@ -92,7 +110,7 @@ export async function getOffers(userId: string): Promise<StoredOffer[]> {
 }
 
 export async function getReports(userId: string): Promise<StoredReport[]> {
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     const q = query(collection(db, 'riskReports'), where('userId', '==', userId))
     const snapshot = await getDocs(q)
     return snapshot.docs.map((d) => d.data() as StoredReport)
@@ -102,7 +120,7 @@ export async function getReports(userId: string): Promise<StoredReport[]> {
 }
 
 export async function getReportById(reportId: string): Promise<StoredReport | undefined> {
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     const docRef = doc(db, 'riskReports', reportId)
     const snapshot = await getDoc(docRef)
     return snapshot.exists() ? (snapshot.data() as StoredReport) : undefined
@@ -115,7 +133,7 @@ export async function saveSharedReport(
   reportId: string,
   shareToken: string,
 ): Promise<void> {
-  if (isFirebaseConfigured && db) {
+  if (usesFirestore() && db) {
     await setDoc(doc(db, 'sharedReports', shareToken), {
       reportId,
       shareToken,
@@ -135,6 +153,8 @@ export async function saveSharedReport(
 export async function getSharedReport(
   shareToken: string,
 ): Promise<{ reportId: string } | undefined> {
+  // Reading a share link is deliberately open to signed-out recipients —
+  // that is the entire point of a share link, and the rules allow `get`.
   if (isFirebaseConfigured && db) {
     const docRef = doc(db, 'sharedReports', shareToken)
     const snapshot = await getDoc(docRef)

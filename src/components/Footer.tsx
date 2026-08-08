@@ -72,19 +72,28 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <span className="cursor-default text-sm text-sky-100/60 hover:text-saffron-light">
+                <Link
+                  to="/about"
+                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
+                >
                   Privacy
-                </span>
+                </Link>
               </li>
               <li>
-                <span className="cursor-default text-sm text-sky-100/60 hover:text-saffron-light">
+                <Link
+                  to="/about"
+                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
+                >
                   Terms
-                </span>
+                </Link>
               </li>
               <li>
-                <span className="cursor-default text-sm text-sky-100/60 hover:text-saffron-light">
+                <Link
+                  to="/about"
+                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
+                >
                   Disclaimer
-                </span>
+                </Link>
               </li>
             </ul>
           </div>

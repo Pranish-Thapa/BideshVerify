@@ -6,7 +6,7 @@ interface SkeletonProps {
 
 export function Skeleton({ className = '' }: SkeletonProps) {
   return (
-    <div className={`animate-pulse rounded-control bg-border/60 ${className}`} />
+    <div className={`rounded-control bg-border/60 ${className}`} />
   )
 }
 

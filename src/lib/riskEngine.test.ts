@@ -18,18 +18,18 @@ function makeOffer(overrides: Partial<Offer> = {}): Offer {
 }
 
 describe('getRiskLevel', () => {
-  it('returns GREEN for score >= 75', () => {
-    expect(getRiskLevel(75)).toBe('GREEN')
+  it('returns GREEN for score >= 90', () => {
+    expect(getRiskLevel(90)).toBe('GREEN')
     expect(getRiskLevel(100)).toBe('GREEN')
   })
 
-  it('returns AMBER for score 50-74', () => {
-    expect(getRiskLevel(74)).toBe('AMBER')
-    expect(getRiskLevel(50)).toBe('AMBER')
+  it('returns AMBER for score 70-89', () => {
+    expect(getRiskLevel(89)).toBe('AMBER')
+    expect(getRiskLevel(70)).toBe('AMBER')
   })
 
   it('returns RED for score < 50', () => {
-    expect(getRiskLevel(49)).toBe('RED')
+    expect(getRiskLevel(69)).toBe('RED')
     expect(getRiskLevel(0)).toBe('RED')
   })
 })

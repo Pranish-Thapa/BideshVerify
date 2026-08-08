@@ -27,6 +27,9 @@ const translations: Record<string, { en: string; ne: string }> = {
   'nav.how': { en: 'How It Works', ne: 'यसले कसरी काम गर्छ' },
   'nav.evidence': { en: 'Evidence', ne: 'प्रमाण' },
   'nav.about': { en: 'About', ne: 'हाम्रोबारे' },
+  'nav.vacancies': { en: 'Vacancy Search', ne: 'रिक्त पद खोज' },
+  'nav.agencies': { en: 'Agencies', ne: 'एजेन्सीहरू' },
+  'nav.riskGuide': { en: 'Risk Guide', ne: 'जोखिम मार्गदर्शन' },
 
   // Hero
   'hero.title': { en: 'Verify Before You Go.', ne: 'जानु अघि प्रमाणित गर्नुहोस्।' },

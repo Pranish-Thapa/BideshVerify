@@ -21,7 +21,7 @@ const principles = [
 
 export function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl animate-slide-up px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <p className="eyebrow">About</p>
       <h1 className="mt-2 text-h1">
         Independent verification for foreign employment offers

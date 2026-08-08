@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { parseOfferText } from '../lib/textParser'
+import { normalizeOfferIdentifiers } from '../lib/verification/helpers'
 import { demoScenarios } from '../data/demoScenarios'
 import type { Offer } from '../types'
 
@@ -36,6 +37,11 @@ const initialOffer: Offer = {
   fee: '',
   offerDate: '',
   contractText: '',
+  // Optional verification identifiers — never required to submit the form.
+  lotNumber: '',
+  agencyRegistrationNumber: '',
+  agencyTelephone: '',
+  agencyAddress: '',
 }
 
 // Form field wrapper with icon, focus ring, and validation states
@@ -110,29 +116,48 @@ export function CheckPage() {
       return
     }
     const { offer: parsed } = parseOfferText(pasteText)
-    setOffer(parsed)
+    // Keep the four optional identifiers (lot / registration / telephone /
+    // address) on the submitted offer so later stages can still use them.
+    const submitted = normalizeOfferIdentifiers(parsed)
+    setOffer(submitted)
     setError('')
-    // Go to extraction to review/edit
-    sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(parsed))
-    navigate('/extract')
+    sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(submitted))
+    // Show the parsed values in THIS form so they can be corrected. There is no
+    // separate review page: the next click on "Verify Offer" starts verification.
+    setMode('manual')
   }
 
   const handleManualSubmit = () => {
-    // Validate required fields
-    if (!offer.country.trim() || !offer.job.trim()) {
-      setError('Please enter at least the country and job/position.')
+    // Validate required fields: country, employer, job, salary, agency.
+    const missing = [
+      ['Country', offer.country],
+      ['Company / Employer', offer.employer],
+      ['Job position', offer.job],
+      ['Salary', offer.salary],
+      ['Recruiting agency', offer.agency],
+    ]
+      .filter(([, value]) => !String(value || '').trim())
+      .map(([label]) => label)
+
+    if (missing.length > 0) {
+      setError(`Please fill in the required field(s): ${missing.join(', ')}.`)
       return
     }
-    sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(offer))
-    navigate('/extract')
+    // Optional identifiers (lotNumber, agencyRegistrationNumber, agencyTelephone,
+    // agencyAddress) are carried through untouched; they are never required.
+    const submitted = normalizeOfferIdentifiers(offer)
+    sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(submitted))
+    // Single-click flow: verification starts immediately, no review step.
+    navigate('/verify')
   }
 
   const handleDemoSelect = (scenarioId: string) => {
     const scenario = demoScenarios.find((s) => s.id === scenarioId)
     if (scenario) {
-      setOffer(scenario.offer)
-      sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(scenario.offer))
-      navigate('/extract')
+      const submitted = normalizeOfferIdentifiers(scenario.offer)
+      setOffer(submitted)
+      sessionStorage.setItem('bidhesh_draft_offer', JSON.stringify(submitted))
+      navigate('/verify')
     }
   }
 
@@ -140,8 +165,10 @@ export function CheckPage() {
     setOffer((prev) => ({ ...prev, [field]: value }))
   }
 
+  const requiredError = error.startsWith('Please fill in the required field(s)')
+
   return (
-    <div className="mx-auto max-w-3xl animate-slide-up px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight">{t('check.title')}</h1>
       <p className="mt-2 text-ink-light">{t('check.subtitle')}</p>
 
@@ -298,8 +325,9 @@ export function CheckPage() {
                     setError('Please upload a document or use manual entry.')
                     return
                   }
-                  // No OCR in MVP — go to manual entry to confirm fields
-                  navigate('/extract')
+                  // No document OCR in the MVP, so continue in the manual form
+                  // on this same page — never a separate review form.
+                  setMode('manual')
                 }}
                 className="btn-primary btn-lg w-full"
                 disabled={!fileName}
@@ -308,8 +336,8 @@ export function CheckPage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
               <p className="mt-3 text-center text-xs text-ink-muted">
-                Document extraction is a demo layer. You will confirm the extracted
-                details on the next step.
+                Document extraction is a demo layer. Continue in the form below to
+                confirm the details, then verify in one click.
               </p>
             </div>
           </div>
@@ -328,11 +356,7 @@ export function CheckPage() {
                 label={`${t('form.country')} *`}
                 id="country"
                 icon={<MapPin className="h-4 w-4" />}
-                error={
-                  error === 'Please enter at least the country and job/position.'
-                    ? 'Required'
-                    : ''
-                }
+                error={requiredError && !offer.country.trim() ? 'Required' : ''}
                 valid={!!offer.country.trim()}
               >
                 <input
@@ -347,11 +371,7 @@ export function CheckPage() {
                 label={`${t('form.job')} *`}
                 id="job"
                 icon={<Briefcase className="h-4 w-4" />}
-                error={
-                  error === 'Please enter at least the country and job/position.'
-                    ? 'Required'
-                    : ''
-                }
+                error={requiredError && !offer.job.trim() ? 'Required' : ''}
                 valid={!!offer.job.trim()}
               >
                 <input
@@ -362,7 +382,13 @@ export function CheckPage() {
                   placeholder="e.g. Security Guard"
                 />
               </Field>
-              <Field label={t('form.salary')} id="salary" icon={<Banknote className="h-4 w-4" />} valid={!!offer.salary.trim()}>
+              <Field
+                label={`${t('form.salary')} *`}
+                id="salary"
+                icon={<Banknote className="h-4 w-4" />}
+                error={requiredError && !offer.salary.trim() ? 'Required' : ''}
+                valid={!!offer.salary.trim()}
+              >
                 <input
                   id="salary"
                   className="input pl-9"
@@ -380,7 +406,13 @@ export function CheckPage() {
                   placeholder="e.g. QAR"
                 />
               </Field>
-              <Field label={t('form.employer')} id="employer" icon={<Building2 className="h-4 w-4" />} valid={!!offer.employer.trim()}>
+              <Field
+                label={`${t('form.employer')} *`}
+                id="employer"
+                icon={<Building2 className="h-4 w-4" />}
+                error={requiredError && !offer.employer.trim() ? 'Required' : ''}
+                valid={!!offer.employer.trim()}
+              >
                 <input
                   id="employer"
                   className="input pl-9"
@@ -389,7 +421,13 @@ export function CheckPage() {
                   placeholder="Company name"
                 />
               </Field>
-              <Field label={t('form.agency')} id="agency" icon={<User className="h-4 w-4" />} valid={!!offer.agency.trim()}>
+              <Field
+                label={`${t('form.agency')} *`}
+                id="agency"
+                icon={<User className="h-4 w-4" />}
+                error={requiredError && !offer.agency.trim() ? 'Required' : ''}
+                valid={!!offer.agency.trim()}
+              >
                 <input
                   id="agency"
                   className="input pl-9"
@@ -417,6 +455,76 @@ export function CheckPage() {
                 />
               </Field>
             </div>
+
+            {/* Optional verification identifiers — strengthen matching, never required */}
+            <div className="rounded-control border border-white/10 bg-white/5 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                Optional verification identifiers
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                Supplying these lets us cross-check against official records. You
+                can still verify without them.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <Field
+                  label="Lot / Pre-Permission Number (Optional)"
+                  id="lotNumber"
+                  icon={<ScrollText className="h-4 w-4" />}
+                  valid={!!offer.lotNumber?.trim()}
+                >
+                  <input
+                    id="lotNumber"
+                    className="input pl-9"
+                    value={offer.lotNumber || ''}
+                    onChange={(e) => updateField('lotNumber', e.target.value)}
+                    placeholder="e.g. 123"
+                  />
+                </Field>
+                <Field
+                  label="Agency Registration No. (Optional)"
+                  id="agencyRegNo"
+                  icon={<Building2 className="h-4 w-4" />}
+                  valid={!!offer.agencyRegistrationNumber?.trim()}
+                >
+                  <input
+                    id="agencyRegNo"
+                    className="input pl-9"
+                    value={offer.agencyRegistrationNumber || ''}
+                    onChange={(e) => updateField('agencyRegistrationNumber', e.target.value)}
+                    placeholder="e.g. 18209"
+                  />
+                </Field>
+                <Field
+                  label="Agency Telephone (Optional)"
+                  id="agencyPhone"
+                  icon={<Coins className="h-4 w-4" />}
+                  valid={!!offer.agencyTelephone?.trim()}
+                >
+                  <input
+                    id="agencyPhone"
+                    className="input pl-9"
+                    value={offer.agencyTelephone || ''}
+                    onChange={(e) => updateField('agencyTelephone', e.target.value)}
+                    placeholder="e.g. 01-4412345 or +977-98..."
+                  />
+                </Field>
+                <Field
+                  label="Agency Address (Optional)"
+                  id="agencyAddress"
+                  icon={<MapPin className="h-4 w-4" />}
+                  valid={!!offer.agencyAddress?.trim()}
+                >
+                  <input
+                    id="agencyAddress"
+                    className="input pl-9"
+                    value={offer.agencyAddress || ''}
+                    onChange={(e) => updateField('agencyAddress', e.target.value)}
+                    placeholder="e.g. Putalisadak, Kathmandu"
+                  />
+                </Field>
+              </div>
+            </div>
+
             <Field label={t('form.contract')} id="contractText" icon={<ScrollText className="h-4 w-4" />}>
               <textarea
                 id="contractText"
@@ -446,8 +554,8 @@ export function CheckPage() {
               placeholder="Paste the full offer text here. We'll extract the important details…"
             />
             <p className="mt-2 text-xs text-ink-muted">
-              The text parser will extract as many fields as it can. You can edit
-              them on the next step.
+              The text parser will extract as many fields as it can. They open in the
+              form here so you can correct them before verifying.
             </p>
             <button
               onClick={handlePasteParse}

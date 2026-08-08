@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Building2,
@@ -15,8 +13,7 @@ import {
   LineChart,
   AlertTriangle,
   CheckCircle2,
-  Loader2,
-  Sparkles,
+  Globe,
 } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
 
@@ -75,25 +72,11 @@ const previewSteps = [
 ]
 
 function VerificationPreview() {
-  const [active, setActive] = useState(0)
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
-      setActive(previewSteps.length)
-      return
-    }
-    const id = window.setInterval(() => {
-      setActive((a) => (a >= previewSteps.length ? 0 : a + 1))
-    }, 900)
-    return () => window.clearInterval(id)
-  }, [])
-
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-3.5">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-saffron" />
+          <Globe className="h-4 w-4 text-saffron" />
           <span className="text-sm font-semibold text-ink">
             Verification timeline
           </span>
@@ -104,43 +87,17 @@ function VerificationPreview() {
       </div>
 
       <ol className="space-y-1 p-4">
-        {previewSteps.map((step, i) => {
-          const done = i < active
-          const running = i === active
-          return (
-            <li
-              key={step}
-              className={`flex items-center gap-3 rounded-control px-3 py-2 transition-colors duration-300 ${
-                running ? 'bg-saffron/10' : 'bg-transparent'
-              }`}
-            >
-              <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
-                {done ? (
-                  <CheckCircle2 className="h-[18px] w-[18px] text-success" />
-                ) : running ? (
-                  <Loader2 className="h-[18px] w-[18px] animate-spin text-saffron" />
-                ) : (
-                  <span className="h-2 w-2 rounded-full bg-white/15" />
-                )}
-                {i < previewSteps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-1/2 top-[22px] h-[14px] w-px -translate-x-1/2 ${
-                      done ? 'bg-success/40' : 'bg-white/8'
-                    }`}
-                  />
-                )}
-              </span>
-              <span
-                className={`text-sm transition-colors duration-300 ${
-                  done || running ? 'text-ink' : 'text-ink-muted'
-                }`}
-              >
-                {step}
-              </span>
-            </li>
-          )
-        })}
+        {previewSteps.map((step) => (
+          <li
+            key={step}
+            className="flex items-center gap-3 rounded-control px-3 py-2"
+          >
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+              <CheckCircle2 className="h-[18px] w-[18px] text-success" />
+            </span>
+            <span className="text-sm text-ink">{step}</span>
+          </li>
+        ))}
       </ol>
 
       <p className="border-t border-white/5 px-5 py-3 text-[11px] leading-relaxed text-ink-muted">
@@ -160,71 +117,57 @@ export function Home() {
   }
 
   return (
-    <div className="animate-fade-in">
+    <div>
       {/* ===== Hero ===== */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(8,120,255,0.06) 0%, transparent 60%)',
+          }}
+        />
+
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-28">
           <div>
-            <motion.span
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
-              className="chip"
-            >
+            <span className="chip">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-pulse-soft rounded-full bg-saffron" />
+                <span className="inline-flex h-full w-full rounded-full bg-trust-bright" />
               </span>
               {label('hero.badge', 'Independent verification for Nepali workers')}
-            </motion.span>
+            </span>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.05 }}
-              className="text-display mt-6"
-            >
+            <h1 className="text-display mt-6">
               <span className="text-gradient">
                 {label('hero.title', 'Verify Before You Go.')}
               </span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12 }}
-              className="mt-5 max-w-xl text-base leading-relaxed text-ink-light sm:text-lg"
-            >
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-light sm:text-lg">
               {label(
                 'hero.subtitle',
                 'Check foreign employment offers, recruitment agencies, salaries, and contract signals before you make a life-changing decision.',
               )}
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.18 }}
-              className="mt-9 flex flex-col gap-3 sm:flex-row"
-            >
-              <Link to="/check" className="btn-primary btn-lg">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link to="/check" className="btn-primary btn-lg group">
                 {label('hero.cta.primary', 'Verify an Offer')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/how" className="btn-secondary btn-lg">
-                {label('hero.cta.secondary', 'See How It Works')}
+              <Link to="/risk-guide" className="btn-secondary btn-lg">
+                <Building2 className="h-4 w-4" />
+                {label('hero.cta.secondary', 'Learn the Warning Signs')}
               </Link>
-            </motion.div>
+            </div>
 
-            {/* Trust strip */}
-            <motion.dl
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.28 }}
-              className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/5 pt-6"
-            >
+            {/* Trust strip — metric feel */}
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/5 pt-6">
               <div>
                 <dt className="text-metadata">Agency records</dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">
+                <dd className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <Globe className="h-3.5 w-3.5 text-trust-bright" />
                   DoFE, live query
                 </dd>
               </div>
@@ -235,21 +178,36 @@ export function Home() {
                 </dd>
               </div>
               <div>
-                <dt className="text-metadata">Failed checks</dt>
+                <dt className="text-metadata">Data honesty</dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  Always disclosed
+                  All sources labelled
                 </dd>
               </div>
-            </motion.dl>
+            </dl>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.2 }}
-          >
+          <div>
             <VerificationPreview />
-          </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Supported destinations — quick visual strip ===== */}
+      <section className="border-t border-white/5">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+              Supported destinations
+            </span>
+            {['Qatar', 'UAE', 'Saudi Arabia', 'Kuwait', 'Malaysia', 'Japan', 'Korea', 'Romania', 'Poland', 'USA', 'UK', 'Germany'].map(
+              (c) => (
+                <span key={c} className="text-sm font-medium text-ink-light">
+                  {c}
+                </span>
+              ),
+            )}
+            <span className="text-sm text-ink-muted">+ more</span>
+          </div>
         </div>
       </section>
 
@@ -264,15 +222,8 @@ export function Home() {
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {checks.map((c, i) => (
-              <motion.div
-                key={c.title}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.4, delay: i * 0.06 }}
-                className="card-interactive p-6"
-              >
+            {checks.map((c) => (
+              <div key={c.title} className="card-interactive p-6">
                 <span className="flex h-10 w-10 items-center justify-center rounded-control border border-white/10 bg-white/5">
                   <c.icon className="h-5 w-5 text-saffron" />
                 </span>
@@ -283,7 +234,7 @@ export function Home() {
                 <span className="mt-4 inline-block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                   {c.tag}
                 </span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -297,14 +248,7 @@ export function Home() {
 
           <div className="mt-10 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {flow.map((s, i) => (
-              <motion.div
-                key={s.labelKey}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.35, delay: i * 0.07 }}
-                className="panel flex items-center gap-3 p-4"
-              >
+              <div key={s.labelKey} className="panel flex items-center gap-3 p-4">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-saffron/12 text-saffron">
                   <s.icon className="h-[18px] w-[18px]" />
                 </span>
@@ -314,7 +258,7 @@ export function Home() {
                     {label(s.labelKey, s.fallback)}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -379,7 +323,7 @@ export function Home() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 85% 0%, rgba(232,93,4,0.14), transparent 55%)',
+                  'radial-gradient(ellipse at 85% 0%, rgba(0,200,150,0.12), transparent 55%)',
               }}
             />
             <div className="relative max-w-2xl">

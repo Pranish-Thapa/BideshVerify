@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LOCAL_USER_ID } from '../lib/storageAdapter'
 import { LayoutDashboard, ChevronRight, Inbox } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { useAuth } from '../contexts/AuthContext'
 import { getReports } from '../lib/storageAdapter'
 import { RiskBadge } from '../components/RiskBadge'
 import type { RiskReport } from '../types'
@@ -25,7 +25,7 @@ function formatDate(iso: string): string {
 
 export function DashboardPage() {
   const { t } = useLanguage()
-  const { userId } = useAuth()
+  const userId = LOCAL_USER_ID
   const navigate = useNavigate()
   const [reports, setReports] = useState<StoredReport[]>([])
   const [loading, setLoading] = useState(true)
@@ -46,7 +46,7 @@ export function DashboardPage() {
   const redCount = reports.filter((r) => r.riskLevel === 'RED').length
 
   return (
-    <div className="mx-auto max-w-4xl animate-slide-up px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy">
           <LayoutDashboard className="h-5 w-5 text-saffron" />

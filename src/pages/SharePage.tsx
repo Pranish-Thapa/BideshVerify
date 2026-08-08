@@ -70,7 +70,7 @@ export function SharePage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex items-center gap-3 text-ink-muted">
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Loader2 className="h-5 w-5 " />
           <span className="text-sm">Loading shared report…</span>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function SharePage() {
 
   if (error || !report) {
     return (
-      <div className="mx-auto max-w-xl animate-slide-up px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
         <div className="card p-8">
           <ShieldAlert className="mx-auto h-12 w-12 text-ink-muted" />
           <h1 className="mt-4 text-2xl font-bold tracking-tight">
@@ -98,7 +98,7 @@ export function SharePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl animate-slide-up px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <div className="card overflow-hidden">
         <div
           className={`flex flex-col items-center gap-6 p-8 sm:flex-row sm:items-center sm:gap-10 ${

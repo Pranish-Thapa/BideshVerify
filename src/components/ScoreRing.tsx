@@ -1,70 +1,91 @@
-import { useEffect, useState } from 'react'
 import type { RiskLevel } from '../types'
+import { describeRisk, type RiskTier } from '../lib/riskLanguage'
 
-const colors: Record<RiskLevel, string> = {
-  GREEN: '#16A34A',
-  AMBER: '#D97706',
-  RED: '#DC2626',
+// Static risk gauge for a dark surface.
+//
+// • Dark track.
+// • Four visual tones driven by the plain-language tier so CRITICAL is
+//   distinct from HIGH — colour is never the only cue: the tier word
+//   (Low / Medium / High / Critical) is rendered inside the ring.
+// • Static — no animation.
+
+const toneColor: Record<RiskTier, string> = {
+  LOW: '#16C784',
+  MEDIUM: '#F5B942',
+  HIGH: '#FF6B4A',
+  CRITICAL: '#FF5C5C',
+}
+
+const toneLabel: Record<RiskTier, string> = {
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+  CRITICAL: 'Critical',
 }
 
 interface ScoreRingProps {
   score: number
-  riskLevel: RiskLevel
+  /** Retained for API compatibility; tone is derived from the score. */
+  riskLevel?: RiskLevel
+  /** Ring diameter in px. */
+  size?: number
 }
 
-export function ScoreRing({ score, riskLevel }: ScoreRingProps) {
-  const [animatedScore, setAnimatedScore] = useState(0)
+export function ScoreRing({ score, size = 148 }: ScoreRingProps) {
+  const { tier } = describeRisk(score)
+  const color = toneColor[tier]
 
-  useEffect(() => {
-    // Animate the ring once when the result appears
-    const duration = 800
-    const start = performance.now()
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setAnimatedScore(Math.round(eased * score))
-      if (progress < 1) requestAnimationFrame(tick)
-    }
-
-    requestAnimationFrame(tick)
-  }, [score])
-
-  const radius = 54
+  const stroke = 10
+  const box = 128
+  const radius = (box - stroke) / 2 - 2
   const circumference = 2 * Math.PI * radius
-  const offset = circumference - (animatedScore / 100) * circumference
-  const color = colors[riskLevel]
+  const offset = circumference - (score / 100) * circumference
 
   return (
-    <div className="relative flex h-36 w-36 items-center justify-center">
-      <svg className="h-36 w-36 -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
+    <div
+      className="relative flex items-center justify-center"
+      style={{ height: size, width: size }}
+      role="img"
+      aria-label={`Risk score ${score} out of 100, ${toneLabel[tier]} risk`}
+    >
+      <svg
+        className="h-full w-full -rotate-90"
+        viewBox={`0 0 ${box} ${box}`}
+        aria-hidden="true"
+      >
+        {/* Dark track */}
         <circle
-          cx="64"
-          cy="64"
+          cx={box / 2}
+          cy={box / 2}
           r={radius}
           fill="none"
-          stroke="#E5E7EB"
-          strokeWidth="10"
+          stroke="#12365C"
+          strokeWidth={stroke}
         />
+        {/* Progress arc */}
         <circle
-          cx="64"
-          cy="64"
+          cx={box / 2}
+          cy={box / 2}
           r={radius}
           fill="none"
           stroke={color}
-          strokeWidth="10"
+          strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="transition-[stroke-dashoffset] duration-200 ease-out"
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span className="text-4xl font-bold tracking-tight text-navy">
-          {animatedScore}
+        <span className="text-[2.6rem] font-bold leading-none tracking-tight text-ink">
+          {score}
         </span>
-        <span className="text-xs font-medium text-ink-muted">/ 100</span>
+        <span className="mt-1 text-[11px] font-medium text-ink-muted">/ 100</span>
+        <span
+          className="mt-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+          style={{ color, backgroundColor: `${color}1f` }}
+        >
+          {toneLabel[tier]} risk
+        </span>
       </div>
     </div>
   )
