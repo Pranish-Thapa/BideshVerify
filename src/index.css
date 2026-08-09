@@ -12,7 +12,7 @@
 
   body {
     @apply bg-base text-ink font-sans antialiased;
-    background-color: #061321;
+    background-color: #1C2B3A;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -20,25 +20,26 @@
   }
 
   ::selection {
-    background-color: rgb(25 201 130 / 0.32);
+    background-color: rgb(61 149 232 / 0.32);
     color: #fff;
   }
 
-  /* Visible focus for keyboard users everywhere */
+  /* Visible focus for keyboard users everywhere. */
   :focus-visible {
-    outline: 2px solid #2BE29A;
+    outline: 2px solid #5AA6F0;
     outline-offset: 2px;
     border-radius: 4px;
   }
 
+
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #061321; }
+  ::-webkit-scrollbar-track { background: #1C2B3A; }
   ::-webkit-scrollbar-thumb {
-    background: #1a3348;
+    background: #2C4259;
     border-radius: 8px;
-    border: 2px solid #061321;
+    border: 2px solid #1C2B3A;
   }
-  ::-webkit-scrollbar-thumb:hover { background: #24455f; }
+  ::-webkit-scrollbar-thumb:hover { background: #3A5570; }
 
 
   @media (prefers-reduced-motion: reduce) {
@@ -52,101 +53,119 @@
 }
 
 @layer components {
-  /* ===== Buttons ===== */
+  /* ==========================================================================
+     BUTTONS — premium blue / trust teal system (slate theme)
+     ========================================================================== */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-base disabled:opacity-45 disabled:cursor-not-allowed disabled:saturate-50;
+    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-control border font-semibold leading-none tracking-[0.01em] transition-all duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5AA6F0] focus-visible:ring-offset-2 focus-visible:ring-offset-base disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50;
   }
 
-  /* Primary CTA: emerald→teal trust gradient. Green is the primary action
-     colour. Deep-navy text gives the strongest contrast on bright green. */
+  /* Primary CTA — professional blue */
   .btn-primary {
-    @apply btn;
-    color: #04231a;
-    background-image: linear-gradient(135deg, #19c982 0%, #16a6a3 100%);
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.28) inset,
-      0 8px 24px -10px rgb(25 201 130 / 0.7);
+    @apply btn text-white;
+    background-image: linear-gradient(135deg, #3D95E8 0%, #2B7FD4 100%);
+    border-color: rgba(61, 149, 232, 0.5);
+    box-shadow: 0 4px 15px rgba(61, 149, 232, 0.3);
   }
   .btn-primary:hover:not(:disabled) {
-    background-image: linear-gradient(135deg, #2bde93 0%, #1cc0bc 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.34) inset,
-      0 14px 30px -12px rgb(25 201 130 / 0.8);
+    background-image: linear-gradient(135deg, #5AA6F0 0%, #3D95E8 100%);
+    border-color: rgba(61, 149, 232, 0.7);
+    box-shadow: 0 8px 24px rgba(61, 149, 232, 0.45);
+    transform: translateY(-2px);
   }
   .btn-primary:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.18) inset,
-      0 4px 12px -8px rgb(25 201 130 / 0.8);
+    background-image: linear-gradient(135deg, #2B7FD4 0%, #1F66B0 100%);
+    box-shadow: 0 2px 8px rgba(61, 149, 232, 0.25);
+    transform: translateY(0) scale(0.98);
   }
 
-  /* Solid trust-green action, used for confirm/verify affordances */
+  /* Confirm / verify affordance — trust teal */
   .btn-trust {
-    @apply btn;
-    color: #04231a;
-    background-color: #19c982;
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.24) inset,
-      0 8px 22px -12px rgb(25 201 130 / 0.8);
+    @apply btn text-white;
+    background-image: linear-gradient(135deg, #18B89A 0%, #0F9A80 100%);
+    border-color: rgba(24, 184, 154, 0.5);
+    box-shadow: 0 4px 15px rgba(24, 184, 154, 0.3);
   }
   .btn-trust:hover:not(:disabled) {
-    background-color: #2bde93;
-    transform: translateY(-1px);
+    background-image: linear-gradient(135deg, #2AC4A6 0%, #18B89A 100%);
+    border-color: rgba(24, 184, 154, 0.7);
+    box-shadow: 0 8px 24px rgba(24, 184, 154, 0.45);
+    transform: translateY(-2px);
   }
-  .btn-trust:active:not(:disabled) { transform: translateY(1px); }
+  .btn-trust:active:not(:disabled) {
+    background-image: linear-gradient(135deg, #0F9A80 0%, #0C7A66 100%);
+    box-shadow: 0 2px 8px rgba(24, 184, 154, 0.25);
+    transform: translateY(0) scale(0.98);
+  }
 
-  /* Blue action — technology / navigation affordances */
+  /* Kept for API compatibility — same treatment as primary */
   .btn-blue {
     @apply btn text-white;
-    background-image: linear-gradient(135deg, #2388d9 0%, #1c6fb4 100%);
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.18) inset,
-      0 8px 22px -10px rgb(35 136 217 / 0.75);
+    background-image: linear-gradient(135deg, #3D95E8 0%, #2B7FD4 100%);
+    border-color: rgba(61, 149, 232, 0.5);
+    box-shadow: 0 4px 15px rgba(61, 149, 232, 0.3);
   }
   .btn-blue:hover:not(:disabled) {
-    background-image: linear-gradient(135deg, #3aa0ec 0%, #2388d9 100%);
-    transform: translateY(-1px);
+    background-image: linear-gradient(135deg, #5AA6F0 0%, #3D95E8 100%);
+    border-color: rgba(61, 149, 232, 0.7);
+    box-shadow: 0 8px 24px rgba(61, 149, 232, 0.45);
+    transform: translateY(-2px);
   }
-  .btn-blue:active:not(:disabled) { transform: translateY(1px); }
+  .btn-blue:active:not(:disabled) {
+    background-image: linear-gradient(135deg, #2B7FD4 0%, #1F66B0 100%);
+    box-shadow: 0 2px 8px rgba(61, 149, 232, 0.25);
+    transform: translateY(0) scale(0.98);
+  }
 
+  /* Secondary — outlined */
   .btn-secondary {
-    @apply btn border text-ink;
-    background-color: rgb(255 255 255 / 0.04);
-    border-color: rgb(255 255 255 / 0.14);
+    @apply btn text-white;
+    background-color: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 255 255 / 0.4);
+    box-shadow: 0 2px 8px rgb(2 8 16 / 0.3);
   }
   .btn-secondary:hover:not(:disabled) {
-    background-color: rgb(255 255 255 / 0.09);
-    border-color: rgb(255 255 255 / 0.22);
-    transform: translateY(-1px);
+    background-color: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.7);
+    box-shadow: 0 4px 16px rgb(255 255 255 / 0.12);
+    transform: translateY(-2px);
   }
-  .btn-secondary:active:not(:disabled) { transform: translateY(1px); }
+  .btn-secondary:active:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 1px 4px rgb(2 8 16 / 0.2);
+    transform: translateY(0) scale(0.98);
+  }
 
-
+  /* Tertiary — no chrome until interacted with */
   .btn-ghost {
     @apply btn text-ink-light;
   }
   .btn-ghost:hover:not(:disabled) {
-    background-color: rgb(255 255 255 / 0.06);
+    background-color: rgb(255 255 255 / 0.08);
     @apply text-ink;
   }
+  .btn-ghost:active:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.05);
+    transform: translateY(0) scale(0.98);
+  }
 
-  .btn-lg { @apply h-12 px-6 text-base; }
-  /* h-11 = 44px, the minimum comfortable touch target on a phone. */
-  .btn-md { @apply h-11 px-4 text-sm sm:h-10; }
-  .btn-sm { @apply h-8 px-3 text-xs; }
+  /* Size scale */
+  .btn-lg { @apply h-12 px-7 text-sm; }
+  .btn-md { @apply h-11 px-7 text-sm sm:h-10; }
+  .btn-sm { @apply h-8 px-4 text-xs; }
   .btn-loading { @apply pointer-events-none opacity-70; }
 
   /* ===== Inputs ===== */
   .input {
-    /* text-base (16px) on phones is deliberate: Safari on iOS force-zooms the
-       page whenever a focused input is smaller than 16px, and never zooms back
-       out. Shrinks to 14px from the sm breakpoint up, where that rule doesn't
-       apply. Affects every form in the app. */
     @apply w-full rounded-control border px-3 py-2 text-base text-ink transition-all duration-200 focus:outline-none sm:text-sm;
-    background-color: #07182a;
+    background-color: #22364B;
     border-color: rgb(255 255 255 / 0.12);
   }
-  .input::placeholder { color: #71869a; }
+  .input::placeholder { color: #8FA2B8; }
   .input:hover { border-color: rgb(255 255 255 / 0.2); }
   .input:focus {
-    border-color: rgb(35 136 217 / 0.9);
-    box-shadow: 0 0 0 3px rgb(35 136 217 / 0.22);
+    border-color: rgb(61 149 232 / 0.9);
+    box-shadow: 0 0 0 3px rgb(61 149 232 / 0.22);
   }
 
   .input-error { border-color: rgb(248 113 113 / 0.7); }
@@ -157,23 +176,27 @@
   /* ===== Surfaces ===== */
   .card {
     @apply rounded-card border shadow-card;
-    background-color: rgb(12 32 51 / 0.72);
+    background-color: rgb(38 58 80 / 0.78);
     border-color: rgb(255 255 255 / 0.08);
     backdrop-filter: blur(12px);
   }
 
   .card-interactive {
-    @apply card transition-all duration-200;
+    @apply card transition-all duration-300;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   .card-interactive:hover {
-    border-color: rgb(25 201 130 / 0.4);
-    box-shadow: 0 16px 36px -14px rgb(2 8 16 / 0.65);
-    transform: translateY(-2px);
+    border-color: rgb(61 149 232 / 0.5);
+    box-shadow: 0 16px 36px -14px rgb(2 8 16 / 0.6), 0 0 0 1px rgb(61 149 232 / 0.12);
+    transform: translateY(-4px) scale(1.01);
+  }
+  .card-interactive:active {
+    transform: translateY(-1px) scale(0.99);
   }
 
   .panel {
     @apply rounded-control border;
-    background-color: rgb(16 40 61 / 0.6);
+    background-color: rgb(34 54 75 / 0.6);
     border-color: rgb(255 255 255 / 0.08);
   }
 
@@ -191,7 +214,7 @@
 
   .eyebrow {
     @apply text-[11px] font-semibold uppercase tracking-[0.18em];
-    color: #2BE29A;
+    color: #2AC4A6;
   }
 
 
@@ -227,9 +250,9 @@
     @apply relative rounded-card border shadow-card;
     background: linear-gradient(
       160deg,
-      rgb(16 40 61 / 0.66) 0%,
-      rgb(12 32 51 / 0.54) 48%,
-      rgb(6 19 33 / 0.66) 100%
+      rgb(44 66 89 / 0.72) 0%,
+      rgb(38 58 80 / 0.6) 48%,
+      rgb(28 43 58 / 0.72) 100%
     );
     border-color: rgb(255 255 255 / 0.1);
     backdrop-filter: blur(16px);
@@ -251,16 +274,16 @@
     @apply relative rounded-card border shadow-card-lg;
     background: linear-gradient(
       165deg,
-      rgb(16 40 61 / 0.85) 0%,
-      rgb(12 32 51 / 0.72) 55%,
-      rgb(6 19 33 / 0.88) 100%
+      rgb(44 66 89 / 0.88) 0%,
+      rgb(38 58 80 / 0.78) 55%,
+      rgb(28 43 58 / 0.9) 100%
     );
     border-color: rgb(255 255 255 / 0.12);
     backdrop-filter: blur(20px);
   }
 
   .text-gradient {
-    background-image: linear-gradient(115deg, #ffffff 0%, #cfe4f7 38%, #2BE29A 105%);
+    background-image: linear-gradient(115deg, #ffffff 0%, #cfe4f7 38%, #2AC4A6 105%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -269,7 +292,7 @@
   /* ===== Loading skeleton ===== */
   .skeleton {
     @apply relative overflow-hidden rounded-control;
-    background-color: #10283d;
+    background-color: #2C4259;
   }
 
   .skeleton::after {
@@ -298,29 +321,80 @@
 }
 
 /* =========================================================================
-   LEGACY UTILITY REMAP
-   These rules are emitted after Tailwind's utility layer so that light-theme
-   utilities used across existing pages resolve to the dark design system
-   without rewriting every page. Same specificity, later in the cascade.
+   AMBIENT BACKGROUND — decorative, fixed, behind all content
    ========================================================================= */
 
-.bg-white { background-color: #0c2033; }
-.bg-white\/90 { background-color: rgb(12 32 51 / 0.92); }
+/* Autonomous drift for the touch-device ambient orb. Pure CSS animation —
+   no JS, cheap on battery. */
+@keyframes ambient-drift {
+  0%   { transform: translate3d(-8%, -6%, 0) scale(1); }
+  25%  { transform: translate3d(6%, 4%, 0) scale(1.05); }
+  50%  { transform: translate3d(10%, -2%, 0) scale(0.98); }
+  75%  { transform: translate3d(-4%, 8%, 0) scale(1.03); }
+  100% { transform: translate3d(-8%, -6%, 0) scale(1); }
+}
+.ambient-drift {
+  animation: ambient-drift 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Slow, continuous ambient movement across the whole viewport. Two large,
+   soft navy/blue pools drift on a 20s loop. Only `transform` and `opacity`
+   change, so this stays on the compositor and costs almost nothing. */
+@keyframes ambient-sweep {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+}
+.ambient-sweep {
+  background:
+    radial-gradient(ellipse 45% 40% at 22% 28%, rgba(61, 149, 232, 0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 38% at 78% 68%, rgba(24, 184, 154, 0.08) 0%, transparent 60%);
+  animation: ambient-sweep 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Respect reduced-motion: hold the ambient layers perfectly still. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-drift,
+  .ambient-sweep {
+    animation: none;
+  }
+}
+
+/* =========================================================================
+   LEGACY UTILITY REMAP (SLATE)
+   These rules are emitted after Tailwind's utility layer so that light-theme
+   and legacy utilities used across existing pages resolve to the slate design
+   system without rewriting every page. Same specificity, later in the cascade.
+   ========================================================================= */
+
+.bg-white { background-color: #263A50; }
+.bg-white\/90 { background-color: rgb(38 58 80 / 0.92); }
 .bg-white\/60 { background-color: rgb(255 255 255 / 0.05); }
 .bg-white\/10 { background-color: rgb(255 255 255 / 0.09); }
 .bg-white\/5 { background-color: rgb(255 255 255 / 0.05); }
 
-.text-navy { color: #f4f8fc; }
+.text-navy { color: #EEF4FA; }
 .hover\:text-navy:hover { color: #ffffff; }
 
-.bg-navy { background-color: #10283d; }
-.bg-navy\/40 { background-color: rgb(16 40 61 / 0.6); }
+.bg-navy { background-color: #263A50; }
+.bg-navy\/40 { background-color: rgb(38 58 80 / 0.6); }
 .bg-navy\/5 { background-color: rgb(255 255 255 / 0.05); }
 .hover\:bg-navy\/5:hover { background-color: rgb(255 255 255 / 0.07); }
 .hover\:bg-navy\/10:hover { background-color: rgb(255 255 255 / 0.11); }
 
-.bg-surface { background-color: #0c2033; }
-.bg-surface\/50 { background-color: rgb(16 40 61 / 0.55); }
+.bg-surface { background-color: #263A50; }
+.bg-surface\/50 { background-color: rgb(44 66 89 / 0.55); }
 .hover\:bg-surface:hover { background-color: rgb(255 255 255 / 0.07); }
 
 
@@ -331,8 +405,8 @@
 .text-sky-100\/40 { color: #7793ad; }
 
 /* Informational (blue) surfaces */
-.bg-sky-50 { background-color: rgb(25 118 210 / 0.12); }
-.border-sky-200 { border-color: rgb(74 155 232 / 0.38); }
+.bg-sky-50 { background-color: rgb(61 149 232 / 0.12); }
+.border-sky-200 { border-color: rgb(90 166 240 / 0.38); }
 .text-sky-700 { color: #a7ccea; }
 .text-sky-800 { color: #cfe4f7; }
 
@@ -346,16 +420,14 @@
 .hover\:text-amber-950:hover { color: #fffbeb; }
 
 /* Positive (trust green) surfaces */
-.bg-emerald-50 { background-color: rgb(22 163 106 / 0.14); }
-.border-emerald-200 { border-color: rgb(34 197 94 / 0.38); }
+.bg-emerald-50 { background-color: rgb(24 184 154 / 0.14); }
+.border-emerald-200 { border-color: rgb(24 184 154 / 0.38); }
 .text-emerald-700 { color: #8fe0b8; }
 
 /* Neutral surfaces */
 .bg-gray-100 { background-color: rgb(255 255 255 / 0.07); }
-.border-gray-200 { border-color: #1b4f85; }
+.border-gray-200 { border-color: #2C4259; }
 .text-gray-600 { color: #a3bdd4; }
 
 /* Dashed drop zones read better with a lighter hairline on dark */
-.border-dashed.border-border { border-color: #1b4f85; }
-
-/* Bidesh Verify workspace confirmed */
+.border-dashed.border-border { border-color: #2C4259; }

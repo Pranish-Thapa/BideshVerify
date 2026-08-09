@@ -5,7 +5,16 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "strict": true
+    "strict": true,
+    // `composite` forces an emit, and without an outDir tsc wrote vite.config.js
+    // and vite.config.d.ts next to the source. Vite resolves vite.config.js
+    // BEFORE vite.config.ts, so every `npx tsc` silently replaced the real
+    // config with a stale compiled copy — edits to vite.config.ts had no effect
+    // at runtime. Emitting into node_modules keeps the type-check working while
+    // leaving the project root clean.
+    "outDir": "node_modules/.tmp/tsconfig.node",
+    "tsBuildInfoFile": "node_modules/.tmp/tsconfig.node/tsconfig.node.tsbuildinfo"
   },
+
   "include": ["vite.config.ts"]
 }

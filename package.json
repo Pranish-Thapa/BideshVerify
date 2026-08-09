@@ -12,17 +12,24 @@
     "test:dofe": "vitest run src/lib/doFELive.integration.ts"
   },
   "dependencies": {
+    "@react-three/drei": "^9.114.3",
+    "@react-three/fiber": "^8.17.10",
+    "@react-three/postprocessing": "^2.16.3",
     "firebase": "^10.14.1",
+    "framer-motion": "^13.0.0",
     "lucide-react": "^0.400.0",
+    "postprocessing": "^6.36.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^6.24.0",
+    "three": "^0.169.0",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.169.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.39",

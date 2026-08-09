@@ -102,7 +102,7 @@ export function AboutPage() {
           Verify an Offer
           <ArrowRight className="h-4 w-4" />
         </Link>
-        <Link to="/how" className="btn-secondary btn-lg">
+        <Link to="/how" className="btn-trust btn-lg">
           How It Works
         </Link>
       </div>

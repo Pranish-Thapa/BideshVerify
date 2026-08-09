@@ -14,8 +14,12 @@ import {
   AlertTriangle,
   CheckCircle2,
   Globe,
+  MessageSquare,
+  Compass,
 } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { SafetyProcedures } from '../components/SafetyProcedures'
+import { SectionWrapper } from '../components/SectionWrapper'
 
 const checks = [
   {
@@ -41,6 +45,40 @@ const checks = [
     title: 'Risk assessment',
     body: 'A deterministic score with every signal, weight and source itemised. No hidden logic.',
     tag: 'Transparent',
+  },
+]
+
+// The three things a visitor can actually do, kept as data so the grid stays a
+// single consistent visual pattern.
+interface EntryPoint {
+  to: string
+  icon: typeof ShieldCheck
+  title: string
+  body: string
+  cta: string
+}
+
+const entryPoints: EntryPoint[] = [
+  {
+    to: '/check',
+    icon: ShieldCheck,
+    title: 'Verify an Offer',
+    body: 'Check an offer against agency records, salary references and contract rules before you pay.',
+    cta: 'Start a check',
+  },
+  {
+    to: '/risk-guide',
+    icon: Compass,
+    title: 'Risk Guide',
+    body: 'Understand what your risk score means and what each warning signal is telling you.',
+    cta: 'Read the guide',
+  },
+  {
+    to: '/reports',
+    icon: MessageSquare,
+    title: 'Reports',
+    body: 'Read anonymous experiences other workers have shared about recruitment agencies.',
+    cta: 'Read reports',
   },
 ]
 
@@ -119,7 +157,7 @@ export function Home() {
   return (
     <div>
       {/* ===== Hero ===== */}
-      <section className="relative overflow-hidden">
+      <SectionWrapper atmosphere="hero" className="relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10"
@@ -156,9 +194,13 @@ export function Home() {
                 {label('hero.cta.primary', 'Verify an Offer')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/risk-guide" className="btn-secondary btn-lg">
+              <Link to="/how-it-works" className="btn-trust btn-lg">
                 <Building2 className="h-4 w-4" />
-                {label('hero.cta.secondary', 'Learn the Warning Signs')}
+                {label('hero.cta.secondary', 'See How It Works')}
+              </Link>
+              <Link to="/reports" className="btn-secondary btn-lg">
+                <MessageSquare className="h-4 w-4" />
+                {label('hero.cta.reports', 'Agency Reports')}
               </Link>
             </div>
 
@@ -190,10 +232,43 @@ export function Home() {
             <VerificationPreview />
           </div>
         </div>
-      </section>
+      </SectionWrapper>
+
+      {/* ===== How BideshVerify can help ===== */}
+      <SectionWrapper atmosphere="verify" className="border-t border-white/5">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+          <p className="eyebrow">How BideshVerify can help</p>
+          <h2 className="mt-2 text-h1">Three ways to check before you pay</h2>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {entryPoints.map((e) => (
+              <Link
+                key={e.to}
+                to={e.to}
+                className="card-interactive group flex flex-col p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-control border border-white/10 bg-white/5">
+                  <e.icon className="h-5 w-5 text-saffron" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-h3">{e.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-light">
+                  {e.body}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-saffron">
+                  {e.cta}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </SectionWrapper>
+
+      {/* Practical checks that work even when every data source is down. */}
+      <SafetyProcedures />
 
       {/* ===== Supported destinations — quick visual strip ===== */}
-      <section className="border-t border-white/5">
+      <SectionWrapper atmosphere="community" className="border-t border-white/5">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
@@ -209,10 +284,10 @@ export function Home() {
             <span className="text-sm text-ink-muted">+ more</span>
           </div>
         </div>
-      </section>
+      </SectionWrapper>
 
       {/* ===== What gets checked ===== */}
-      <section className="border-t border-white/5">
+      <SectionWrapper atmosphere="evidence" className="border-t border-white/5">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <p className="eyebrow">What gets checked</p>
           <h2 className="mt-2 text-h1">Four independent layers, one result</h2>
@@ -238,10 +313,10 @@ export function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </SectionWrapper>
 
       {/* ===== How it works ===== */}
-      <section id="how-it-works" className="border-t border-white/5">
+      <SectionWrapper atmosphere="verify" id="how-it-works" className="border-t border-white/5">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <p className="eyebrow">{label('home.how.title', 'How it works')}</p>
           <h2 className="mt-2 text-h1">Five steps, a few minutes</h2>
@@ -272,10 +347,10 @@ export function Home() {
             </Link>
           </div>
         </div>
-      </section>
+      </SectionWrapper>
 
       {/* ===== Source honesty ===== */}
-      <section className="border-t border-white/5">
+      <SectionWrapper atmosphere="evidence" className="border-t border-white/5">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div>
@@ -312,10 +387,10 @@ export function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </SectionWrapper>
 
       {/* ===== Closing CTA ===== */}
-      <section className="border-t border-white/5">
+      <SectionWrapper atmosphere="footer" className="border-t border-white/5">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="card relative overflow-hidden p-8 sm:p-12">
             <div
@@ -337,7 +412,7 @@ export function Home() {
                   {label('hero.cta.primary', 'Verify an Offer')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/demo" className="btn-secondary btn-lg">
+                <Link to="/demo" className="btn-trust btn-lg">
                   See a worked example
                 </Link>
               </div>
@@ -349,7 +424,7 @@ export function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </SectionWrapper>
     </div>
   )
 }

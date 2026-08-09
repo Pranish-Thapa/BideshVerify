@@ -14,7 +14,7 @@ export function NotFoundPage() {
         return home or start a new verification.
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Link to="/" className="btn-secondary btn-lg">
+        <Link to="/" className="btn-trust btn-lg">
           Back to Home
         </Link>
         <Link to="/check" className="btn-primary btn-lg">

@@ -5,7 +5,7 @@ import {
   Menu,
   X,
   Languages,
-  LayoutDashboard,
+  MessageSquare,
   Info,
   BookOpen,
   FileSearch,
@@ -17,7 +17,7 @@ interface NavItem {
   to: string
   labelKey: string
   fallback: string
-  icon: typeof LayoutDashboard
+  icon: typeof MessageSquare
 }
 
 /**
@@ -27,7 +27,10 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: '/check', labelKey: 'nav.verify', fallback: 'Verify Offer', icon: FileSearch },
   { to: '/risk-guide', labelKey: 'nav.riskGuide', fallback: 'Risk Guide', icon: Compass },
-  { to: '/dashboard', labelKey: 'nav.dashboard', fallback: 'My Checks', icon: LayoutDashboard },
+  // Community reports replace the old "My Checks" dashboard entry: reading what
+  // other workers reported is more useful to a first-time visitor than a list
+  // of their own (usually empty) past checks.
+  { to: '/reports', labelKey: 'nav.reports', fallback: 'Reports', icon: MessageSquare },
 ]
 
 /**
@@ -133,19 +136,28 @@ export function Navbar() {
 
         {/* Right controls */}
         <div className="flex items-center gap-2">
+          {/* Desktop CTA — prominent branded button */}
+          <Link
+            to="/check"
+            className="btn-primary btn-md hidden lg:inline-flex"
+          >
+            <FileSearch className="h-4 w-4" />
+            {verifyLabel()}
+          </Link>
+
           {/* Language switch — EN | नेपाली */}
           <div
-            className="hidden items-center rounded-control border border-white/10 bg-white/5 p-0.5 sm:flex"
+            className="hidden items-center rounded-control border border-white/15 bg-white/5 p-0.5 sm:flex"
             role="group"
             aria-label="Language"
           >
             <button
               onClick={() => setLanguage('en')}
               aria-pressed={language === 'en'}
-              className={`rounded-[7px] px-2.5 py-1 text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+              className={`rounded-[7px] px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8CC2F0] ${
                 language === 'en'
-                  ? 'bg-brand-bright text-white shadow-sm'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-[#0878ff] text-white shadow-[0_2px_8px_rgba(8,120,255,0.4)]'
+                  : 'text-ink-light hover:bg-white/10 hover:text-ink'
               }`}
             >
               EN
@@ -156,10 +168,10 @@ export function Navbar() {
             <button
               onClick={() => setLanguage('ne')}
               aria-pressed={language === 'ne'}
-              className={`rounded-[7px] px-2.5 py-1 text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+              className={`rounded-[7px] px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8CC2F0] ${
                 language === 'ne'
-                  ? 'bg-brand-bright text-white shadow-sm'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-[#0878ff] text-white shadow-[0_2px_8px_rgba(8,120,255,0.4)]'
+                  : 'text-ink-light hover:bg-white/10 hover:text-ink'
               }`}
             >
               नेपाली
@@ -169,7 +181,7 @@ export function Navbar() {
           {/* Compact language toggle for very small screens */}
           <button
             onClick={() => setLanguage(language === 'en' ? 'ne' : 'en')}
-            className="flex h-9 w-9 items-center justify-center rounded-control border border-white/10 bg-white/5 text-ink-light transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light sm:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-control border border-white/20 bg-white/5 text-ink-light transition-colors duration-150 hover:bg-white/10 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8CC2F0] sm:hidden"
             aria-label={
               language === 'en' ? 'नेपालीमा बदल्नुहोस्' : 'Switch to English'
             }
@@ -177,15 +189,10 @@ export function Navbar() {
             <Languages className="h-4 w-4" />
           </button>
 
-          {/* Primary CTA */}
-          <Link to="/check" className="btn-primary btn-md hidden lg:inline-flex">
-            {verifyLabel()}
-          </Link>
-
           {/* Mobile menu trigger */}
           <button
             onClick={() => setMobileOpen((o) => !o)}
-            className="flex h-9 w-9 items-center justify-center rounded-control border border-white/10 bg-white/5 text-ink transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-control border border-white/20 bg-white/5 text-ink transition-colors duration-150 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8CC2F0] lg:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >

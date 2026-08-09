@@ -1,9 +1,11 @@
 import { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { LanguageProvider } from './contexts/LanguageContext'
+import { AtmosphereProvider } from './contexts/AtmosphereContext'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { PageTransition } from './components/PageTransition'
+import { AmbientBackground } from './components/AmbientBackground'
 import { Home } from './pages/Home'
 
 /**
@@ -45,6 +47,9 @@ const AboutPage = lazy(() =>
 const RiskGuidePage = lazy(() =>
   import('./pages/RiskGuidePage').then((m) => ({ default: m.RiskGuidePage })),
 )
+// Default exports, so no interop shim is needed here.
+const ReportsPage = lazy(() => import('./pages/ReportsPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 )
@@ -69,15 +74,25 @@ function RouteFallback() {
 export default function App() {
   return (
     <LanguageProvider>
+      <AtmosphereProvider>
+        {/* Ambient background — fixed, decorative, behind all content */}
+        <AmbientBackground />
+
         {/* Keyboard users can jump straight to content */}
         <a
           href="#main-content"
-          className="sr-only-focusable fixed left-4 top-4 z-50 rounded-control bg-brand-bright px-4 py-2 text-sm font-semibold text-white shadow-card-lg"
+          className="sr-only-focusable fixed left-4 top-4 z-50 rounded-control bg-[#0878ff] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_15px_rgba(8,120,255,0.3)]"
         >
           Skip to main content
         </a>
 
-        <div className="flex min-h-screen flex-col">
+        {/*
+          `relative z-[1]` is required: the AmbientBackground paints on a fixed
+          `z-0` layer (it cannot use a negative z-index, or the opaque body
+          background would hide it). This wrapper keeps every piece of real UI
+          stacked above that layer without changing any layout.
+        */}
+        <div className="relative z-[1] flex min-h-screen flex-col">
           <Navbar />
           <main id="main-content" className="flex-1">
             <PageTransition>
@@ -90,7 +105,10 @@ export default function App() {
                   <Route path="/share/:token" element={<SharePage />} />
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/risk-guide" element={<RiskGuidePage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
                   <Route path="/demo" element={<DemoPage />} />
+                  <Route path="/how-it-works" element={<HowItWorksPage />} />
                   <Route path="/how" element={<HowItWorksPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="*" element={<NotFoundPage />} />
@@ -100,6 +118,7 @@ export default function App() {
           </main>
           <Footer />
         </div>
+      </AtmosphereProvider>
     </LanguageProvider>
   )
 }

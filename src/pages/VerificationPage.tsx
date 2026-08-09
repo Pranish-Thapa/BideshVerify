@@ -256,7 +256,7 @@ export function VerificationPage() {
             </button>
             <button
               onClick={() => navigate('/check')}
-              className="btn-secondary btn-lg"
+              className="btn-trust btn-lg"
             >
               Continue with Manual Entry
               <ArrowRight className="h-4 w-4" />

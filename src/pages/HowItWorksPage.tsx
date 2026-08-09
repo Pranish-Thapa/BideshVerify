@@ -168,7 +168,7 @@ export function HowItWorksPage() {
           Verify an Offer
           <ArrowRight className="h-4 w-4" />
         </Link>
-        <Link to="/demo" className="btn-secondary btn-lg">
+        <Link to="/demo" className="btn-trust btn-lg">
           See a worked example
         </Link>
       </div>

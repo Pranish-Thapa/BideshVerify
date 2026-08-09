@@ -235,10 +235,10 @@ export default function CommunityFeedback({
                   // min-h-44px only below sm: .chip is also used as a static
                   // badge elsewhere, so the touch sizing stays local to these
                   // actual buttons rather than being pushed into the class.
-                  className={`chip min-h-[44px] sm:min-h-0 ${
+                  className={`chip min-h-[44px] font-semibold transition-colors duration-150 sm:min-h-0 ${
                     experience === value
-                      ? 'border-white/30 text-ink'
-                      : 'text-ink-muted'
+                      ? 'border-[#0878ff] bg-[#0878ff] text-white shadow-[0_4px_15px_rgba(8,120,255,0.3)]'
+                      : 'text-ink-light hover:border-white/25 hover:text-ink'
                   }`}
                 >
                   {EXPERIENCE_LABELS[value]}

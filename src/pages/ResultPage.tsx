@@ -18,6 +18,7 @@ import {
   HelpCircle,
 } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { AtmosphereSetter } from '../contexts/AtmosphereContext'
 import { ScoreRing } from '../components/ScoreRing'
 import { RiskBadge } from '../components/RiskBadge'
 import { SalaryCard } from '../components/SalaryCard'
@@ -26,7 +27,7 @@ import { StatusBadge } from '../components/StatusBadge'
 import { VerificationLayers } from '../components/VerificationLayers'
 import ScoreBreakdown from '../components/ScoreBreakdown'
 import CommunityFeedback from '../components/CommunityFeedback'
-import { describeRisk, type RiskTier } from '../lib/riskLanguage'
+import { describeVerificationRisk } from '../lib/verification/scoring'
 import { generateShareToken, saveSharedReport } from '../lib/storageAdapter'
 import type {
   RiskReport,
@@ -395,13 +396,13 @@ export function ResultPage() {
     )
   }
 
-  const risk = describeRisk(report.score)
+  const risk = describeVerificationRisk(report.score)
 
-  const tierCardBg: Record<RiskTier, string> = {
+  const tierCardBg: Record<string, string> = {
     LOW: 'bg-success/5',
-    MEDIUM: 'bg-warning/5',
+    MODERATE: 'bg-warning/5',
     HIGH: 'bg-danger/5',
-    CRITICAL: 'bg-critical/15',
+    VERY_HIGH: 'bg-critical/15',
   }
 
   // Layered verification summary — derived ONLY from real report data, never
@@ -479,6 +480,7 @@ export function ResultPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <AtmosphereSetter zone="evidence" />
       <button
         onClick={() => navigate('/')}
         className="mb-6 flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink"
@@ -490,7 +492,7 @@ export function ResultPage() {
       {/* Verification result: score, risk level, plain-English explanation */}
       <div className="card overflow-hidden">
         <div
-          className={`flex flex-col items-center gap-6 p-8 sm:flex-row sm:items-center sm:gap-10 ${tierCardBg[risk.tier]}`}
+          className={`flex flex-col items-center gap-6 p-8 sm:flex-row sm:items-center sm:gap-10 ${tierCardBg[risk.level] ?? ''}`}
         >
           <ScoreRing score={report.score} riskLevel={report.riskLevel} />
 
@@ -790,7 +792,7 @@ export function ResultPage() {
             />
             <button
               onClick={() => navigator.clipboard.writeText(shareLink)}
-              className="btn-secondary btn-md"
+              className="btn-trust btn-md"
             >
               Copy
             </button>

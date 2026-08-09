@@ -5,6 +5,7 @@ node_modules
 .env
 .env.local
 .env.*.local
+!.env.example
 
 # Firebase CLI local state
 .firebase
@@ -12,3 +13,11 @@ firebase-debug.log
 
 # Build output
 dist
+
+# TypeScript build info
+*.tsbuildinfo
+*.tsbuildinfo.*
+
+# Generated Vite config artifacts
+vite.config.js
+vite.config.d.ts

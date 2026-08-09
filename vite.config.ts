@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin, type ViteDevServer } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -19,6 +19,26 @@ function devApiRoutes(): Plugin {
   return {
     name: 'bidhesh-dev-api',
     apply: 'serve',
+    /**
+     * Expose non-VITE_ secrets from `.env` to the handlers below.
+     *
+     * Vite loads `.env` into `import.meta.env` for the client and only for
+     * `VITE_`-prefixed keys; it never touches `process.env`. The functions in
+     * `api/` read their secrets from `process.env` because that is what Vercel
+     * provides in production, so without this they see `undefined` locally and
+     * return "not configured" (this is what kept /api/chat from working).
+     *
+     * Only non-VITE_ keys are copied, and only when not already set, so a real
+     * shell variable still wins. Dev-only: the plugin is `apply: 'serve'`.
+     */
+    config(_config, { mode }) {
+      const env = loadEnv(mode, process.cwd(), '')
+      for (const [key, value] of Object.entries(env)) {
+        if (!key.startsWith('VITE_') && process.env[key] === undefined) {
+          process.env[key] = value
+        }
+      }
+    },
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, res, next) => {
         void serveApi(server, req, res, next)

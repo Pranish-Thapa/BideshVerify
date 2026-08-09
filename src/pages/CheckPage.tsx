@@ -20,6 +20,7 @@ import {
   Check,
 } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { AtmosphereSetter } from '../contexts/AtmosphereContext'
 import { parseOfferText } from '../lib/textParser'
 import { normalizeOfferIdentifiers } from '../lib/verification/helpers'
 import { demoScenarios } from '../data/demoScenarios'
@@ -169,6 +170,7 @@ export function CheckPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <AtmosphereSetter zone="verify" />
       <h1 className="text-3xl font-bold tracking-tight">{t('check.title')}</h1>
       <p className="mt-2 text-ink-light">{t('check.subtitle')}</p>
 
@@ -176,10 +178,10 @@ export function CheckPage() {
       <div className="mt-8 grid grid-cols-3 gap-2 rounded-control border border-border bg-white p-1.5">
         <button
           onClick={() => setMode('upload')}
-          className={`flex items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-semibold transition-colors ${
             mode === 'upload'
-              ? 'bg-saffron text-white'
-              : 'text-ink hover:bg-surface'
+              ? 'bg-[#0878ff] text-white shadow-[0_4px_15px_rgba(8,120,255,0.3)]'
+              : 'text-ink-light hover:bg-white/10 hover:text-ink'
           }`}
         >
           <Upload className="h-4 w-4" />
@@ -187,10 +189,10 @@ export function CheckPage() {
         </button>
         <button
           onClick={() => setMode('manual')}
-          className={`flex items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-semibold transition-colors ${
             mode === 'manual'
-              ? 'bg-saffron text-white'
-              : 'text-ink hover:bg-surface'
+              ? 'bg-[#0878ff] text-white shadow-[0_4px_15px_rgba(8,120,255,0.3)]'
+              : 'text-ink-light hover:bg-white/10 hover:text-ink'
           }`}
         >
           <Keyboard className="h-4 w-4" />
@@ -198,10 +200,10 @@ export function CheckPage() {
         </button>
         <button
           onClick={() => setMode('paste')}
-          className={`flex items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-semibold transition-colors ${
             mode === 'paste'
-              ? 'bg-saffron text-white'
-              : 'text-ink hover:bg-surface'
+              ? 'bg-[#0878ff] text-white shadow-[0_4px_15px_rgba(8,120,255,0.3)]'
+              : 'text-ink-light hover:bg-white/10 hover:text-ink'
           }`}
         >
           <FileText className="h-4 w-4" />
@@ -220,7 +222,7 @@ export function CheckPage() {
             <button
               key={s.id}
               onClick={() => handleDemoSelect(s.id)}
-              className="card p-4 text-left transition-all hover:border-saffron/40 hover:shadow-card-hover"
+              className="card p-4 text-left transition-colors hover:border-brand/50"
             >
               <span className="block text-sm font-semibold text-navy">{s.label}</span>
               <span className="mt-1 block text-xs leading-relaxed text-ink-muted">

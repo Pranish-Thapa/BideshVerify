@@ -1,24 +1,31 @@
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 
-// Professional footer with product/resource/legal sections + disclaimer.
+// Footer navigation. Every entry here must resolve to a real route — a dead
+// footer link is worse than no link, because it reads as neglect on a product
+// whose whole purpose is trustworthiness.
 
 const productLinks = [
   { to: '/check', label: 'Verify Offer' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/locker', label: 'Evidence Locker' },
+  { to: '/reports', label: 'Agency Reports' },
 ]
 
 const resourceLinks = [
-  { to: '/how', label: 'How It Works' },
+  { to: '/how-it-works', label: 'How It Works' },
   { to: '/demo', label: 'Verification Guide' },
+  { to: '/terms', label: 'Terms' },
 ]
+
+// Shared link styling: readable at rest (not only on hover) and with a visible
+// keyboard focus ring.
+const linkClass =
+  'inline-block py-1 text-sm text-sky-100/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-navy rounded'
 
 export function Footer() {
   return (
     <footer className="border-t border-border bg-navy">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Brand */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2.5">
@@ -29,7 +36,7 @@ export function Footer() {
                 Bidesh<span className="text-saffron">Verify</span>
               </span>
             </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-sky-100/60">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-sky-100/70">
               Helping Nepali workers make safer foreign employment decisions by
               verifying offers, agencies, salaries and warning signals before
               paying or travelling.
@@ -41,13 +48,10 @@ export function Footer() {
             <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
               Product
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-1.5">
               {productLinks.map((link) => (
                 <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
-                  >
+                  <Link to={link.to} className={linkClass}>
                     {link.label}
                   </Link>
                 </li>
@@ -55,54 +59,28 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Resources + Legal */}
+          {/* Resources */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
               Resources
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-1.5">
               {resourceLinks.map((link) => (
                 <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
-                  >
+                  <Link to={link.to} className={linkClass}>
                     {link.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link
-                  to="/about"
-                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
-                >
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/about"
-                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
-                >
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/about"
-                  className="text-sm text-sky-100/60 transition-colors hover:text-saffron-light"
-                >
-                  Disclaimer
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
 
-        {/* Disclaimer */}
-        <div className="mt-10 rounded-card border border-white/10 bg-white/5 p-4">
-          <p className="text-xs leading-relaxed text-sky-100/50">
-            <span className="font-medium text-sky-100/70">Disclaimer: </span>
+        {/* Standing disclaimer — kept as text rather than a link so it is read
+            rather than clicked past. */}
+        <div className="mt-12 rounded-card border border-white/10 bg-white/5 p-4">
+          <p className="text-xs leading-relaxed text-sky-100/60">
+            <span className="font-medium text-sky-100/80">Disclaimer: </span>
             BideshVerify provides verification signals and estimates. Results
             should not be treated as a guarantee of employment safety or
             authenticity. Seeded reference data is clearly labelled as demo
@@ -112,7 +90,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="mt-8 border-t border-white/10 pt-6 text-xs text-sky-100/40">
+        <div className="mt-8 border-t border-white/10 pt-6 text-xs text-sky-100/50">
           <p>
             © {new Date().getFullYear()} BideshVerify · Prototype for the
             48-Hour Open Innovation Hackathon · Nepal
